@@ -1,0 +1,126 @@
+index.html
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>ViralStory AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    body {
+      margin: 0;
+      font-family: sans-serif;
+      background: radial-gradient(circle at top, #1a0b2e, #000);
+      color: white;
+      text-align: center;
+      padding: 40px;
+    }
+
+    h1 {
+      font-size: 32px;
+      font-weight: bold;
+    }
+
+    p {
+      opacity: 0.7;
+      max-width: 400px;
+      margin: auto;
+    }
+
+    button {
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      margin-top: 20px;
+      width: 90%;
+      max-width: 300px;
+    }
+
+    #googleBtn {
+      background: linear-gradient(90deg, #8a2be2, #ff00cc);
+      color: white;
+    }
+
+    #generateBtn {
+      background: #222;
+      color: white;
+    }
+
+    input {
+      padding: 12px;
+      width: 90%;
+      max-width: 300px;
+      border-radius: 10px;
+      border: none;
+      margin-top: 20px;
+    }
+
+    img {
+      margin-top: 20px;
+      width: 90%;
+      max-width: 300px;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>VIRALSTORY AI</h1>
+  <p>A director's cut edition of reality. Generate cinematic AI images instantly.</p>
+
+  <button id="googleBtn">Continue with Google</button>
+
+  <input id="prompt" placeholder="Describe your image..." />
+
+  <button id="generateBtn">Generate</button>
+
+  <img id="result" />
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
+
+    const supabase = createClient(
+      "https://cegsppnvsovgnakjiwqd.supabase.co",
+      "sb_publishable_qWXWU29TC9ys4HZG6MnZ1A_6jgpk5rf"
+    )
+
+    // ✅ GOOGLE LOGIN
+    document.getElementById("googleBtn").onclick = async () => {
+      await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: window.location.origin
+        }
+      })
+    }
+
+    // ✅ CHECK SESSION
+    async function checkUser() {
+      const { data } = await supabase.auth.getSession()
+
+      if (data.session) {
+        document.getElementById("googleBtn").style.display = "none"
+        console.log("Logged in:", data.session.user.email)
+      }
+    }
+
+    checkUser()
+
+    // ⚠️ TEMP IMAGE (we replace with AI next)
+    document.getElementById("generateBtn").onclick = () => {
+      const prompt = document.getElementById("prompt").value
+
+      if (!prompt) {
+        alert("Enter a prompt first")
+        return
+      }
+
+      document.getElementById("result").src =
+        "https://via.placeholder.com/400?text=" + encodeURIComponent(prompt)
+    }
+  </script>
+
+</body>
+</html>
